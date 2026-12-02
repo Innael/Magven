@@ -254,6 +254,8 @@ void ACHEnemyCharacter::UpdateCombatQualities()
 
 void ACHEnemyCharacter::TickStatusEffects() 
 {
+	CanCast = true;
+
 	for (int32 i = ActiveStatusEffects.Num() - 1; i >= 0; --i)
 	{
 
@@ -281,13 +283,17 @@ void ACHEnemyCharacter::TickStatusEffects()
 			FString FullLog = FString::Printf(TEXT("%s получает %d урона от кровотечения."), *WrappedString1, BleedDamage);
 			AppealToHUD(FullLog);
 		}
-		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Regeneration)
+		//if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Regeneration)
+		//{
+		//	int32 RegenCount = ActiveStatusEffects[i].Power * 3;
+		//	ChangeHealth(RegenCount);
+		//	FString WrappedString1 = FString::Printf(TEXT("<Red>%s</>"), *Name);
+		//	FString FullLog = FString::Printf(TEXT("Раны %s затягиваются и восстанавливается %d здоровья."), *WrappedString1, RegenCount);
+		//	AppealToHUD(FullLog);
+		//}
+		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::MagicBlocking)
 		{
-			int32 RegenCount = ActiveStatusEffects[i].Power * 3;
-			ChangeHealth(RegenCount);
-			FString WrappedString1 = FString::Printf(TEXT("<Red>%s</>"), *Name);
-			FString FullLog = FString::Printf(TEXT("Раны %s затягиваются и восстанавливается %d здоровья."), *WrappedString1, RegenCount);
-			AppealToHUD(FullLog);
+			CanCast = false;
 		}
 		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Malaise)
 		{

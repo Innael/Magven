@@ -15,6 +15,9 @@ void UMagv_GameInstance::Init()
 	{
 		PartyInventories[i].InventorySlots.SetNum(8);
 	}
+
+	// Создаем объект компонента при инициализации GameInstance
+	PartyBuffComponent = NewObject<UPartyBuffComponent>(this, UPartyBuffComponent::StaticClass(), TEXT("PartyBuffComponent"));
 }
 
 FInventorySlotStruct UMagv_GameInstance::GetSharedItemAtIndex(int32 Index)

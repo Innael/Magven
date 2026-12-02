@@ -11,6 +11,8 @@
 #include "CHEnemyCharacter.h"
 #include "P_Character.generated.h"
 
+class UPartyBuffComponent;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FStaminaChanged, float, CurrentStamina);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHealthChanged, float, CurrentHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FManaChanged, float, CurrentMana);
@@ -75,7 +77,7 @@ public:
 	TArray<FActiveStatusEffect> ActiveStatusEffects;
 
 	UPROPERTY(BlueprintReadWrite, Category = "Status Effects")
-	TArray<FActiveStatusEffect> ActivePositiveEffects;
+	TArray<FActiveStatusEffect> ActivePositiveEffects;	
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes | Base")
 	FCombatResistances BaseResistances;
@@ -151,6 +153,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shoot")
 	bool CanThrow = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Magic")
+	bool CanCast = true;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Defence")
 	int32 BaseDefence = 0;
@@ -245,6 +250,9 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;	
 
+	UPROPERTY()
+	UPartyBuffComponent* PartyBuffs = nullptr;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
 	float MaxHealth = 100.0f;
 
@@ -285,6 +293,10 @@ public:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+	// Сеттер, который вызывается один раз при добавлении персонажа в отряд
+	UFUNCTION(BlueprintCallable)
+	void SetPartyBuffSource(UPartyBuffComponent* InBuffComponent) { PartyBuffs = InBuffComponent; }
 
 	FString GetName(){ return Name;
 	}

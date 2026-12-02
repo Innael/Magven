@@ -265,7 +265,7 @@ void UBattleSystem::EnemyTurn(ACHEnemyCharacter* Enemy) {
 
 	float Distance = FVector::Dist(Enemy->GetActorLocation(), GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorLocation());
 
-	if (Enemy->MageClass)
+	if (Enemy->MageClass && Enemy->CanCast)
 	{
 		if (!Enemy->CanSeeTarget(UGameplayStatics::GetPlayerPawn(GetWorld(), 0)))
 		{
@@ -3643,6 +3643,9 @@ void UBattleSystem::TryApplySpellEffectsToEnemy(
 		case EStatusEffectType::Bleed:
 			bIsImmune = TargetEnemy->StatusImmunity.Bleed;
 			break;
+		case EStatusEffectType::MagicBlocking:
+			bIsImmune = TargetEnemy->StatusImmunity.MagicBlocking;
+			break;
 		case EStatusEffectType::Malaise:
 			bIsImmune = TargetEnemy->StatusImmunity.Malaise;
 			break;
@@ -3748,6 +3751,12 @@ void UBattleSystem::TryApplySpellEffectsToEnemy(
 					HUD->BtLog(FullLog);
 				}
 
+				if (NewEffect.EffectType == EStatusEffectType::MagicBlocking)
+				{
+					FString FullLog = FString::Printf(TEXT("Магия у противника %s заблокирована!"), *WrappedString1);
+					HUD->BtLog(FullLog);
+				}
+
 				if (NewEffect.EffectType == EStatusEffectType::Malaise)
 				{
 					FString FullLog = FString::Printf(TEXT("%s чувствует сильное недомогание!"), *WrappedString1);
@@ -3850,6 +3859,9 @@ void UBattleSystem::TryApplySpellEffectsToPlayer(
 		case EStatusEffectType::Bleed:
 			bIsImmune = TargetPlayer->StatusImmunity.Bleed;
 			break;
+		case EStatusEffectType::MagicBlocking:
+			bIsImmune = TargetPlayer->StatusImmunity.MagicBlocking;
+			break;
 		case EStatusEffectType::Malaise:
 			bIsImmune = TargetPlayer->StatusImmunity.Malaise;
 			break;
@@ -3944,6 +3956,12 @@ void UBattleSystem::TryApplySpellEffectsToPlayer(
 				if (NewEffect.EffectType == EStatusEffectType::Bleed)
 				{					
 					FString FullLog = FString::Printf(TEXT("%s истекает кровью!"), *WrappedString1);
+					HUD->BtLog(FullLog);
+				}
+
+				if (NewEffect.EffectType == EStatusEffectType::MagicBlocking)
+				{
+					FString FullLog = FString::Printf(TEXT("%s чувствует что её магические центры заблокированы!"), *WrappedString1);
 					HUD->BtLog(FullLog);
 				}
 

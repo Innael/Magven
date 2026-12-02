@@ -98,6 +98,9 @@ public:
 	UPROPERTY(BlueprintReadWrite)
 	bool CanAttack = true;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Magic")
+	bool CanCast = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status")
 	bool Unconscious = false;
 

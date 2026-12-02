@@ -440,6 +440,8 @@ void AP_Character::RecalculateInitiative()
 	InitiativeModifier += (CharAttribute->Perception * 0.1f);
 	InitiativeModifier += (CharacterLevel * 0.5f);
 
+	CanCast = true;
+
 	if (PlayerActionTypeInd == 1)
 	{
 		if (MeleeWeapon)
@@ -484,6 +486,10 @@ void AP_Character::RecalculateInitiative()
 		if (elem.EffectType == EStatusEffectType::Blind)
 		{
 			InitiativeModifier -= 2;
+		}
+		if (elem.EffectType == EStatusEffectType::MagicBlocking)
+		{
+			CanCast = false;
 		}
 		if (elem.EffectType == EStatusEffectType::Malaise)
 		{
@@ -701,10 +707,13 @@ int32 AP_Character::TakeDamage(int32 RawDamage, EDamageType DamageType, ACHEnemy
 
 void AP_Character::TickStatusEffects()
 {
+	CanCast = true;
+
 	for (int32 i = ActiveStatusEffects.Num() - 1; i >= 0; --i)
 	{
 
 		ActiveStatusEffects[i].RemainingDuration -= 1;
+		
 
 		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Poison)
 		{
@@ -726,13 +735,17 @@ void AP_Character::TickStatusEffects()
 			FString FullLog = FString::Printf(TEXT("%s получает %d урона от кровотечения."), *WrappedString1, BleedDamage);
 			AppealToHUD(FullLog);
 		}
-		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Regeneration)
+		//if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Regeneration)
+		//{
+		// int32 RegenCount = ActiveStatusEffects[i].Power * 3;
+		//	ChangeHealth(RegenCount);
+		//	FString WrappedString1 = FString::Printf(TEXT("<%d>%s</>"), Position, *Name);
+		//	FString FullLog = FString::Printf(TEXT("Раны %s затягиваются и восстанавливается %d здоровья."), *WrappedString1, RegenCount);
+		//	AppealToHUD(FullLog);
+		//}
+		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::MagicBlocking)
 		{
-			int32 RegenCount = ActiveStatusEffects[i].Power * 3;
-			ChangeHealth(RegenCount);
-			FString WrappedString1 = FString::Printf(TEXT("<%d>%s</>"), Position, *Name);
-			FString FullLog = FString::Printf(TEXT("Раны %s затягиваются и восстанавливается %d здоровья."), *WrappedString1, RegenCount);
-			AppealToHUD(FullLog);
+			CanCast = false;
 		}
 		if (ActiveStatusEffects[i].EffectType == EStatusEffectType::Malaise)
 		{

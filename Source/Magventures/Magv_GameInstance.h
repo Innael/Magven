@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "ItemData.h"
 #include "P_Character.h"
+#include "PartyBuffComponent.h"
 #include "Engine/GameInstance.h"
 #include "Magv_GameInstance.generated.h"
 
@@ -38,6 +39,9 @@ class MAGVENTURES_API UMagv_GameInstance : public UGameInstance
 
 	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
 	TArray<FCharacterInventoryPacket> PartyInventories; // Тут будет 8 элементов
+
+	UPROPERTY(BlueprintReadOnly, Category = "Party Buffs")
+	UPartyBuffComponent* PartyBuffComponent;
 
 	// Геттер: Получить данные ячейки по индексу
 	UFUNCTION(BlueprintCallable, Category = "Inventory")

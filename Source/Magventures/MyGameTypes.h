@@ -148,13 +148,25 @@ enum class EStatusEffectType : uint8
 	Stun UMETA(DisplayName = "Оглушение"),
 	Blind UMETA(DisplayName = "Слепота"),
 	Bleed UMETA(DisplayName = "Кровотечение"),
-	Regeneration UMETA(DisplayName = "Регенерация"),
+	MagicBlocking UMETA(DisplayName = "Блокировка магии"),
 	Malaise UMETA(DisplayName = "Недомогание"),
 	Irritation UMETA(DisplayName = "Раздражение"),
 	Paralysis UMETA(DisplayName = "Паралич"),
 	Slowdown UMETA(DisplayName = "Замедление"),
 	Fatigue UMETA(DisplayName = "Усталость"),
 	Sleep UMETA(DisplayName = "Сон")
+};
+
+UENUM(BlueprintType)
+enum class EPartyBuffType : uint8
+{
+	MagicScreen UMETA(DisplayName = "Магический экран"),
+	Blessing UMETA(DisplayName = "Благословение"),
+	MissileShield UMETA(DisplayName = "Защита от снарядов"),
+	ForceShield UMETA(DisplayName = "Силовое поле"),
+	Haste UMETA(DisplayName = "Ускорение"),
+	CombatHarmonization UMETA(DisplayName = "Гармонизация в бою"),
+	Camouflage UMETA(DisplayName = "Камуфляж"),
 };
 
 UENUM(BlueprintType)
@@ -213,6 +225,21 @@ struct FSpellStatusEffectChance
 };
 
 USTRUCT(BlueprintType)
+struct FPartyBuff
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EPartyBuffType BuffType; // Перечисление: MagicScreen, MissileShield, Haste и т.д.
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 RemainingRounds = 0; // Оставшееся время в раундах боя
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float Power = 0.0f; // Сила эффекта (зависит от уровня заклинания 1..7)
+};
+
+USTRUCT(BlueprintType)
 struct FCombatResistances
 {
 	GENERATED_BODY()
@@ -264,6 +291,9 @@ struct FCombatImmunity
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status Immunity")
 	bool Bleed = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status Immunity")
+	bool MagicBlocking = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status Immunity")
 	bool Malaise = false;
