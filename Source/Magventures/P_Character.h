@@ -333,6 +333,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Defence")
 	void RecalculateAttack();
+		
+	UFUNCTION(BlueprintCallable, Category = "Defence")
+	void RecalculateResistance();
 
 	UFUNCTION(BlueprintCallable, Category = "Initiative")
 	void RecalculateInitiative();

@@ -6,6 +6,7 @@
 #include "P_Character.h"
 #include "CombatCharacterWrapper.h"
 #include "MyGameTypes.h"
+#include "PartyBuffComponent.h"
 #include "Magventure_HUD.h"
 
 UBattleSystem::UBattleSystem()
@@ -1424,6 +1425,11 @@ void UBattleSystem::EndTurn() {
 		// 2. Условие: Тип 'E' (Enemy) И пустой указатель на персонажа
 			return (Wrapper->WType == 'E' && Wrapper->EnemyCharacter == nullptr);
 	});
+
+	if (!PartyBuffs)
+	{
+		PartyBuffs->TickPartyBuffs();
+	}
 
 	for (const auto& elem : Fighters)
 	{

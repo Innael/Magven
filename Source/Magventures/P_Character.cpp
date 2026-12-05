@@ -2,6 +2,7 @@
 
 
 #include "P_Character.h"
+#include "PartyBuffComponent.h"
 #include "Magventure_HUD.h"
 
 // Sets default values
@@ -246,6 +247,27 @@ void AP_Character::RecalculateDefence() {
 		}
 	}
 
+	if (PartyBuffs)
+	{
+		float Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::Blessing);
+		if (Power > 0)
+		{
+			DefenseModifier += 2;
+		}
+
+		Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::ForceShield);
+		if (Power > 0)
+		{
+			DefenseModifier += Power;
+		}
+
+		Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::Haste);
+		if (Power > 0)
+		{
+			DefenseModifier += Power;
+		}
+	}
+
 	CurrentDefence = DefenseModifier;
 
 	if (EquipStatsChanged.IsBound())
@@ -424,11 +446,52 @@ void AP_Character::RecalculateAttack()
 		}
 	}
 
+	if (PartyBuffs)
+	{
+		float Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::Blessing);
+		if (Power > 0)
+		{
+			AttackModifier += 2;
+		}
+
+		Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::CombatHarmonization);
+		if (Power > 0)
+		{
+			AttackModifier += Power;
+		}
+	}
+
 	CurrentAttack = AttackModifier;
 	CurrentSecondWeaponAttack = SecondAttackModifier;
 	CurrentRangeAttack = RangedAttackModifier;
 	CurrentThrowAttack = ThrowingAttackModifier;
 	
+}
+
+void AP_Character::RecalculateResistance() 
+{
+	FCombatResistances TotalResistance = BaseResistances;
+
+	if (!PartyBuffs)
+		return;
+
+	float Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::MagicScreen);
+
+	if (Power > 0)
+	{
+		float ResistanceBonus = Power * 10;
+		TotalResistance.Fire += ResistanceBonus;
+		TotalResistance.Cold += ResistanceBonus;
+		TotalResistance.Electricity += ResistanceBonus;
+		TotalResistance.Light += ResistanceBonus;
+		TotalResistance.Poison += ResistanceBonus;
+		TotalResistance.Chemical += ResistanceBonus;
+		TotalResistance.Mental += ResistanceBonus;
+		TotalResistance.Death += ResistanceBonus;
+	}
+
+	CurrentResistances = TotalResistance; 
+
 }
 
 void AP_Character::RecalculateInitiative() 
@@ -502,6 +565,22 @@ void AP_Character::RecalculateInitiative()
 		if (elem.EffectType == EStatusEffectType::Fatigue)
 		{
 			InitiativeModifier -= 2;
+		}
+	}
+
+	if (PartyBuffs)
+	{
+		float Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::Haste);
+		if (Power > 0)
+		{
+			Power *= 2;
+			InitiativeModifier += Power;
+		}
+
+		Power = PartyBuffs->GetPartyBuffPower(EPartyBuffType::CombatHarmonization);
+		if (Power > 0)
+		{			
+			InitiativeModifier += 2;
 		}
 	}
 
@@ -585,6 +664,7 @@ void AP_Character::SubtractThrowingWeapon()
 
 void AP_Character::UpdateCombatQualities() 
 {
+	RecalculateResistance();
 	RecalculateAttack();
 	RecalculateDefence();
 	RecalculateInitiative();

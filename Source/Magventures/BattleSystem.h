@@ -13,6 +13,7 @@ class AP_Character;
 class ACHEnemyCharacter;
 class UCombatCharacterWrapper;
 class AMagventure_HUD;
+class UPartyBuffComponent;
 
 UENUM(BlueprintType)
 enum class EFormationSide : uint8
@@ -97,6 +98,9 @@ class MAGVENTURES_API UBattleSystem : public UObject
 	UFUNCTION(BlueprintCallable, Category = "Battle")
 	void NextFighterTurn();
 
+	UFUNCTION(BlueprintCallable)
+	void SetPartyBuffSource(UPartyBuffComponent* InBuffComponent) { PartyBuffs = InBuffComponent; }
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	// Переменные для хранения состояния боя
 	bool BattleGoing = false;
@@ -161,6 +165,9 @@ protected:
 
 	UPROPERTY(BlueprintReadWrite, Category = "Combat | Formation")
 	FRotator SavedPlayerRotation;
+
+	UPROPERTY()
+	UPartyBuffComponent* PartyBuffs = nullptr;
 
 	UFUNCTION(BlueprintCallable, Category = "Combat | Tactics")
 	EFormationSide GetEnemyRelativePosition(const ACHEnemyCharacter* Enemy);

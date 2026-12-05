@@ -138,7 +138,8 @@ enum class EAllySpellEffectType : uint8
 	BringToConsciousness UMETA(DisplayName = "Привести в сознание"),
 	CureParalysis UMETA(DisplayName = "Вылечить паралич"),
 	Antidote UMETA(DisplayName = "Противоядие"),
-	CureBlindness UMETA(DisplayName = "Вылечить слепоту")
+	CureBlindness UMETA(DisplayName = "Вылечить слепоту"),
+	OverallBaff UMETA(DisplayName = "Усиление отряда")
 };
 
 UENUM(BlueprintType)
