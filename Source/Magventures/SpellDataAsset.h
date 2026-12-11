@@ -46,6 +46,9 @@ struct FSpellData
 	EAllySpellEffectType PositiveEffect;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell Effects")
+	TArray<FPartyBuff> PartyBuffToApply;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell Effects")
 	TArray<FSpellStatusEffectChance> StatusEffectsToApply;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell Stats")

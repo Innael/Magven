@@ -49,6 +49,9 @@ float UPartyBuffComponent::GetPartyBuffPower(EPartyBuffType Type) const
 void UPartyBuffComponent::TickPartyBuffs()
 {
 	// Идем с конца массива в начало, чтобы безопасно удалять истекшие баффы
+	if (int32 i = ActivePartyBuffs.Num() < 1)
+		return;
+
 	for (int32 i = ActivePartyBuffs.Num() - 1; i >= 0; --i)
 	{
 		ActivePartyBuffs[i].RemainingRounds--;

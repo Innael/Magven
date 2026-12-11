@@ -1426,7 +1426,7 @@ void UBattleSystem::EndTurn() {
 			return (Wrapper->WType == 'E' && Wrapper->EnemyCharacter == nullptr);
 	});
 
-	if (!PartyBuffs)
+	if (PartyBuffs)
 	{
 		PartyBuffs->TickPartyBuffs();
 	}
@@ -1896,6 +1896,22 @@ void UBattleSystem::EnemyShoot(ACHEnemyCharacter* Enemy, int32 ShotResult)
 	}
 	else
 	{
+		if (PartyBuffs->GetPartyBuffPower(EPartyBuffType::MissileShield) > 0)
+		{
+			Dice = GetRandomCombatValue(10);
+			if (Dice > 5)
+			{
+				FString FullLog = FString::Printf(TEXT("%s стреляет в %s"), *WrappedString1, *WrappedString2);
+
+				HUD->BtLog(FullLog);
+
+				FullLog = FString::Printf(TEXT("Отражено защитой от снарядов!"));
+				HUD->BtLog(FullLog);
+				NextFighterTurn();
+				return;
+			}
+			
+		}
 		float RangeDamage = Enemy->CalculateRandomizedDamage(Enemy->CurrentRangeDamage) * Enemy->RangeDamageModifier;
 		Enemy->CurrentTarget->ChangeHealth(-RangeDamage);
 		Enemy->CurrentTarget->ChangeStamina(-ReciveAttackStaminaCost);
@@ -3476,11 +3492,11 @@ void UBattleSystem::PlayerGroupAllyMagicCastEnd(AP_Character* Character, int32 C
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(
+					elem->PlayerPawn->CureStatusEffect(
 						EStatusEffectType::Bleed, Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Malaise,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Malaise,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Irritation,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Irritation,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
 				}
 
@@ -3488,7 +3504,7 @@ void UBattleSystem::PlayerGroupAllyMagicCastEnd(AP_Character* Character, int32 C
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(
+					elem->PlayerPawn->CureStatusEffect(
 						EStatusEffectType::Stun, Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
 				}
 
@@ -3496,8 +3512,23 @@ void UBattleSystem::PlayerGroupAllyMagicCastEnd(AP_Character* Character, int32 C
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Paralysis,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Paralysis,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
+				}
+			}
+		}
+
+		if (Character->PlannedSpellData.PositiveEffect == EAllySpellEffectType::OverallBaff)
+		{			
+			if (Character->PlannedSpellData.PartyBuffToApply.Num() > 0)
+			{				
+				for (const auto& elem : Character->PlannedSpellData.PartyBuffToApply)
+				{					
+					if (elem.BuffType == EPartyBuffType::MagicScreen)
+					{
+						FullLog = FString::Printf(TEXT("Сопротивления магии, всего отряда усилены!"));
+						HUD->BtLog(FullLog);
+					}
 				}
 			}
 		}
@@ -3553,11 +3584,11 @@ void UBattleSystem::PlayerAllAllyMagicCastEnd(AP_Character* Character, int32 Cas
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(
+					elem->PlayerPawn->CureStatusEffect(
 						EStatusEffectType::Bleed, Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Malaise,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Malaise,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Irritation,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Irritation,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
 				}
 
@@ -3565,7 +3596,7 @@ void UBattleSystem::PlayerAllAllyMagicCastEnd(AP_Character* Character, int32 Cas
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(
+					elem->PlayerPawn->CureStatusEffect(
 						EStatusEffectType::Stun, Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
 				}
 
@@ -3573,13 +3604,46 @@ void UBattleSystem::PlayerAllAllyMagicCastEnd(AP_Character* Character, int32 Cas
 				{
 					FString WrappedString1 = FormatLogName(Character->ChosenAlly->Name, Character->ChosenAllyIndx);
 
-					Character->ChosenAlly->CureStatusEffect(EStatusEffectType::Paralysis,
+					elem->PlayerPawn->CureStatusEffect(EStatusEffectType::Paralysis,
 						Character->PlannedSpellData.MaxPower * Character->PlannedSpellPowerLevel, WrappedString1);
 				}
 
 			}
 		}
 		
+		if (Character->PlannedSpellData.PositiveEffect == EAllySpellEffectType::OverallBaff)
+		{
+			if (Character->PlannedSpellData.PartyBuffToApply.Num() > 0)
+			{
+				for (const auto& elem : Character->PlannedSpellData.PartyBuffToApply)
+				{
+					if (elem.BuffType == EPartyBuffType::MagicScreen)
+					{
+						FullLog = FString::Printf(TEXT("Сопротивления магии, всего отряда усилены!"));
+						HUD->BtLog(FullLog);
+					}
+
+					if (elem.BuffType == EPartyBuffType::Blessing)
+					{
+						FullLog = FString::Printf(TEXT("Шансы, всего отряда, в бою, немного выросли."));
+						HUD->BtLog(FullLog);
+					}
+
+					if (elem.BuffType == EPartyBuffType::MissileShield)
+					{
+						FullLog = FString::Printf(TEXT("Отряд, теперь, прикрыт защитой от снарядов!"));
+						HUD->BtLog(FullLog);
+					}
+
+					if (elem.BuffType == EPartyBuffType::ForceShield)
+					{
+						FullLog = FString::Printf(TEXT("Защита отряда повышена!"));
+						HUD->BtLog(FullLog);
+					}
+				}
+			}
+		}
+
 	}
 
 	NextFighterTurn();
