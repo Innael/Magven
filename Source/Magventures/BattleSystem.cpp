@@ -3640,6 +3640,24 @@ void UBattleSystem::PlayerAllAllyMagicCastEnd(AP_Character* Character, int32 Cas
 						FullLog = FString::Printf(TEXT("Защита отряда повышена!"));
 						HUD->BtLog(FullLog);
 					}
+
+					if (elem.BuffType == EPartyBuffType::Haste)
+					{
+						FullLog = FString::Printf(TEXT("Отряд ускорен!"));
+						HUD->BtLog(FullLog);
+					}
+
+					if (elem.BuffType == EPartyBuffType::CombatHarmonization)
+					{
+						FullLog = FString::Printf(TEXT("Отряд, теперь, действует как единое целое!"));
+						HUD->BtLog(FullLog);
+					}
+
+					if (elem.BuffType == EPartyBuffType::Camouflage)
+					{
+						FullLog = FString::Printf(TEXT("Отряд, теперь, лучше скрывает своё присутствие."));
+						HUD->BtLog(FullLog);
+					}
 				}
 			}
 		}
